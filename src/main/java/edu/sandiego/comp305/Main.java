@@ -14,12 +14,12 @@ public class Main {
         List<String> out = new ArrayList<>();
         try (CSVReader r = new CSVReader(reader)) {
 
-            String[] h = r.readNext();
-            if (h == null) return out;
+            String[] header = r.readNext();
+            if (header == null) return out;
 
 
             String format = "%-42s %-20s %-10s\n";
-            out.add(String.format(format, h[10], h[5], "Open_Status").trim());
+            out.add(String.format(format, header[10], header[5], "Open_Status").trim());
 
             String[] l;
             while ((l = r.readNext()) != null) {
