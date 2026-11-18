@@ -18,7 +18,6 @@ public class Main {
             String[] header = csvr.readNext();
             if (header == null) return output;
 
-
             String format = "%-42s %-20s %-10s\n";
             String beach_name_header = header[10];
             String result_header = header[5];
@@ -29,6 +28,7 @@ public class Main {
             while ((line = csvr.readNext()) != null) {
                 
                     String result;
+                    // magic number...have to fix here later
                     if ((Integer.parseInt(line[5]) <= 1413) == true) {
                         result = "OPEN";
                     } else {
@@ -45,22 +45,21 @@ public class Main {
         return output;
     }
 
-    public static void CSVFileReader(String f) {
+    public static void CSVFileReader(String path) {
         System.out.println("readByCSV\n");
-        try (FileReader fileReader = new FileReader(f)) 
-        
-        {
+        try (FileReader fileReader = new FileReader(path)){
             List<String> lineContents = parseAndFormatCSV(fileReader);
 
-            for (String category : lineContents) {
-                System.out.println(category);            
+            for (String line : lineContents) {
+                System.out.println(line);            
             }
         } catch (Exception e) {
-            e.printStackTrace();        
+            System.out.println("error happened here");
         }
     }
 
     public static void main(String[] args) {
+        // runs it 
         CSVFileReader(f);
     }
 }
