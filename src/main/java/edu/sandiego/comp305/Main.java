@@ -8,7 +8,7 @@ import java.util.List;
 
 public class Main {
 
-    public static final String f = "/Users/jsmith/comp305/hw1/src/main/resources/beach_data.csv";
+    public static final String f = "src/main/resources/beach_data.csv";
 
     public static List<String> parseAndFormatCSV(Reader reader) {
         List<String> out = new ArrayList<>();
