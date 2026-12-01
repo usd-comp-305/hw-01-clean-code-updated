@@ -8,34 +8,26 @@ import java.util.List;
 
 public class Main {
 
-    public static final String f = "/Users/jsmith/comp305/hw1/src/main/resources/beach_data.csv";
+    public static final String file_path = "src/main/resources/beach_data.csv";
+    public static final int SAFE_LIMIT = 1413;
+    public static final double MIN_LENGTH = 1.0;
 
     public static List<String> parseAndFormatCSV(Reader reader) {
         List<String> out = new ArrayList<>();
         try (CSVReader r = new CSVReader(reader)) {
-            int number_closed = 0;
-
-
             String[] h = r.readNext();
             if (h == null || h.length < 0) return out;
 
-
-            String form = "%-42s %-20s %-10s\n";
+            String form = "%-42s %-20s %-10s";
             out.add(String.format(form, h[10], h[5], "Open_Status").trim());
 
             String[] l;
             while ((l = r.readNext()) != null) {
-                
-                    String res;
-                    if ((Integer.parseInt(l[5]) <= 1413) == true) {
-                        res = "OPEN";
-                    } else {
-                        res = "CLOSED";
-                    }
-
-                    out.add(String.format(form, l[10], l[5], res).trim());
-
-                
+                double length = Double.parseDouble(l[12]);
+                if (length > MIN_LENGTH) {
+                    String status = Integer.parseInt(l[5]) <= SAFE_LIMIT ? "OPEN" : "CLOSED";
+                    out.add(String.format(form, l[10], l[5], status).trim());
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -43,23 +35,19 @@ public class Main {
         return out;
     }
 
-    public static void CSVFileReader(String f) {
+    public static void CSVFileReader(String path) {
         System.out.println("readByCSV\n");
-        try (FileReader fr = new FileReader(f)) 
-        
-        {
-            List<String> l = parseAndFormatCSV(fr);
-
-
-
-            for (String l2 : l) {
-                System.out.println(l2);            }
+        try (FileReader fr = new FileReader(path)) {
+            List<String> linesList = parseAndFormatCSV(fr);
+            for (String line : linesList) {
+                System.out.println(line);
+            }
         } catch (Exception e) {
-            e.printStackTrace();        }
+            e.printStackTrace();
+        }
     }
 
     public static void main(String[] args) {
-        String path;
-        CSVFileReader(f);
+        CSVFileReader(file_path);
     }
 }

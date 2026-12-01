@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class task_1_tests {
 
-    private static final String CSV_PATH = Main.f;
+    private static final String CSV_PATH = Main.file_path;
 
     @Test
     void lowResultIsOpen() throws IOException {
