@@ -8,58 +8,58 @@ import java.util.List;
 
 public class Main {
 
-    public static final String f = "/Users/jsmith/comp305/hw1/src/main/resources/beach_data.csv";
+    // change this later to constant 
+    public static final String f = "src/main/resources/beach_data.csv";
 
     public static List<String> parseAndFormatCSV(Reader reader) {
-        List<String> out = new ArrayList<>();
-        try (CSVReader r = new CSVReader(reader)) {
-            int number_closed = 0;
+        List<String> output = new ArrayList<>();
+        try (CSVReader csvr = new CSVReader(reader)) {
 
+            String[] header = csvr.readNext();
+            if (header == null) return output;
 
-            String[] h = r.readNext();
-            if (h == null || h.length < 0) return out;
+            String format = "%-42s %-20s %-10s\n";
+            String beach_name_header = header[10];
+            String result_header = header[5];
+            String open_status_header = "Open_Status";
+            output.add(String.format(format, beach_name_header, result_header, open_status_header).trim());
 
-
-            String form = "%-42s %-20s %-10s\n";
-            out.add(String.format(form, h[10], h[5], "Open_Status").trim());
-
-            String[] l;
-            while ((l = r.readNext()) != null) {
+            String[] line;
+            while ((line = csvr.readNext()) != null) {
                 
-                    String res;
-                    if ((Integer.parseInt(l[5]) <= 1413) == true) {
-                        res = "OPEN";
+                    String result;
+                    // magic number...have to fix here later
+                    if ((Integer.parseInt(line[5]) <= 1413) == true) {
+                        result = "OPEN";
                     } else {
-                        res = "CLOSED";
+                        result = "CLOSED";
                     }
 
-                    out.add(String.format(form, l[10], l[5], res).trim());
+                    output.add(String.format(format, line[10], line[5], result).trim());
 
                 
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("error happened here");
         }
-        return out;
+        return output;
     }
 
-    public static void CSVFileReader(String f) {
+    public static void CSVFileReader(String path) {
         System.out.println("readByCSV\n");
-        try (FileReader fr = new FileReader(f)) 
-        
-        {
-            List<String> l = parseAndFormatCSV(fr);
+        try (FileReader fileReader = new FileReader(path)){
+            List<String> lineContents = parseAndFormatCSV(fileReader);
 
-
-
-            for (String l2 : l) {
-                System.out.println(l2);            }
+            for (String line : lineContents) {
+                System.out.println(line);            
+            }
         } catch (Exception e) {
-            e.printStackTrace();        }
+            System.out.println("error happened here");
+        }
     }
 
     public static void main(String[] args) {
-        String path;
+        // runs it 
         CSVFileReader(f);
     }
 }
