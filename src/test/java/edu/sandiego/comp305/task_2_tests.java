@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class task_2_tests {
 
-    private static final String CSV_PATH = Main.file_path;
+    private static final String CSV_PATH = Main.FILE_PATH;
 
     @Test
     void beachLongerThanAMileIsIncluded() throws IOException {

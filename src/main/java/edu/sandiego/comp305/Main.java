@@ -1,53 +1,69 @@
 package edu.sandiego.comp305;
 
 import com.opencsv.CSVReader;
+import com.opencsv.exceptions.CsvValidationException;
 import java.io.FileReader;
+import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
 
-    public static final String file_path = "src/main/resources/beach_data.csv";
+    public static final String FILE_PATH = "src/main/resources/beach_data.csv";
     public static final int SAFE_LIMIT = 1413;
     public static final double MIN_LENGTH = 1.0;
 
+    private static final int BEACH_NAME_COL = 10;
+    private static final int ENTEROCOCCUS_COL = 5;
+    private static final int LENGTH_COL = 12;
+    private static final String ROW_FORMAT = "%-42s %-20s %-10s";
+
     public static List<String> parseAndFormatCSV(Reader reader) {
-        List<String> out = new ArrayList<>();
-        try (CSVReader r = new CSVReader(reader)) {
-            String[] h = r.readNext();
-            if (h == null || h.length < 0) return out;
+        List<String> formattedRows = new ArrayList<>();
+        try (CSVReader csvReader = new CSVReader(reader)) {
+            String[] headers = csvReader.readNext();
+            if (headers == null || headers.length <= LENGTH_COL) {
+                return formattedRows;
+            }
 
-            String form = "%-42s %-20s %-10s";
-            out.add(String.format(form, h[10], h[5], "Open_Status").trim());
+            formattedRows.add(formatRow(headers[BEACH_NAME_COL], headers[ENTEROCOCCUS_COL], "Open_Status"));
 
-            String[] l;
-            while ((l = r.readNext()) != null) {
-                double length = Double.parseDouble(l[12]);
+            String[] row;
+            while ((row = csvReader.readNext()) != null) {
+                if (row.length <= LENGTH_COL) {
+                    continue;
+                }
+                double length = Double.parseDouble(row[LENGTH_COL]);
                 if (length > MIN_LENGTH) {
-                    String status = Integer.parseInt(l[5]) <= SAFE_LIMIT ? "OPEN" : "CLOSED";
-                    out.add(String.format(form, l[10], l[5], status).trim());
+                    int count = Integer.parseInt(row[ENTEROCOCCUS_COL]);
+                    String status = count <= SAFE_LIMIT ? "OPEN" : "CLOSED";
+                    formattedRows.add(formatRow(row[BEACH_NAME_COL], row[ENTEROCOCCUS_COL], status));
                 }
             }
-        } catch (Exception e) {
+        } catch (IOException | CsvValidationException | NumberFormatException e) {
             e.printStackTrace();
         }
-        return out;
+        return formattedRows;
     }
 
-    public static void CSVFileReader(String path) {
+    private static String formatRow(String beachName, String enterococcusCount, String status) {
+        return String.format(ROW_FORMAT, beachName, enterococcusCount, status).trim();
+    }
+
+    public static void printBeachReport(String filePath) {
         System.out.println("readByCSV\n");
-        try (FileReader fr = new FileReader(path)) {
-            List<String> linesList = parseAndFormatCSV(fr);
-            for (String line : linesList) {
+        try (FileReader fileReader = new FileReader(filePath)) {
+            List<String> lines = parseAndFormatCSV(fileReader);
+            for (String line : lines) {
                 System.out.println(line);
             }
-        } catch (Exception e) {
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     public static void main(String[] args) {
-        CSVFileReader(file_path);
+        printBeachReport(FILE_PATH);
     }
 }
